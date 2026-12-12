@@ -1,0 +1,32 @@
+{
+  "generated_at": "<YYYY-MM-DD>",
+  "repo_root": "<仓库根目录名>",
+  "note": "key=模块ID；backend/frontend 为模块文件范围；depends_on 为上游（我依赖谁），depended_by 为下游。改动跨两个及以上模块必须先立 global 任务。本文件是 manifest.modules 的索引版，两者必须同步。",
+  "modules": {
+    "<module-id>": {
+      "name": "<模块中文名>",
+      "prefix": "<任务号前缀，如 AS>",
+      "backend": [
+        "<后端文件或目录>"
+      ],
+      "frontend": [
+        "<前端文件或目录>"
+      ],
+      "tables": [
+        "<表名>"
+      ],
+      "depends_on": [],
+      "depended_by": [],
+      "risk": "<high|medium|low>",
+      "risk_reason": "<一句话：为什么是这个风险等级>"
+    }
+  },
+  "shared": {
+    "<共享目录或文件>": "<改动影响哪些模块>"
+  },
+  "risk_policy": {
+    "high": "改错会导致全站不可用或数据错误：鉴权、共享组件、公共配置、跨模块接口",
+    "medium": "影响单个业务域但涉及契约：接口字段、评分规则、状态机",
+    "low": "影响单页展示：文案、样式、局部交互"
+  }
+}

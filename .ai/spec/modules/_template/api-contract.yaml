@@ -1,0 +1,97 @@
+# <模块名> 接口契约
+# 用途：前后端唯一的接口事实来源。改接口先改本文件，再改代码。
+# 约定：一个接口一段；字段类型与必填必须写；错误码只列本模块特有的。
+openapi: 3.0.3
+info:
+  title: <模块名> API
+  version: <x.y.z>
+  description: <本模块对外提供的接口范围，一句话>
+
+servers:
+  - url: /api
+    description: 经反向代理的相对路径
+
+# ---------- 鉴权（按项目实际二选一，另一行删掉） ----------
+security:
+  - cookieAuth: []
+  # - bearerAuth: []
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: <cookie 名>
+  schemas:
+    Result:
+      type: object
+      properties:
+        code:    { type: integer, example: 0 }
+        message: { type: string,  example: ok }
+        data:    { description: 业务数据 }
+
+paths:
+  /<资源路径>:
+    get:
+      summary: <做什么>
+      parameters:
+        - name: cursor
+          in: query
+          schema: { type: string }
+          description: 游标，空表示第一页
+        - name: size
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Result'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          list:       { type: array, items: { type: object } }
+                          nextCursor: { type: string, nullable: true }
+        '401':
+          description: 未登录
+        '<业务码>':
+          description: <本模块特有错误，例如无权限 / 状态不允许>
+
+    post:
+      summary: <做什么>
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [<必填字段>]
+              properties:
+                <字段>:
+                  type: <string|integer|boolean|array>
+                  description: <含义与约束>
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+
+# ---------- 幂等与并发（有则写，无则删） ----------
+x-idempotency:
+  enabled: true
+  key_fields: [<业务键字段>]
+  note: <为什么需要幂等>
+
+# ---------- 变更记录（每次改契约必须追加） ----------
+x-changelog:
+  - date: <YYYY-MM-DD>
+    version: <x.y.z>
+    change: <新增/修改/废弃哪个接口，字段有什么变化>
+    breaking: <true|false>

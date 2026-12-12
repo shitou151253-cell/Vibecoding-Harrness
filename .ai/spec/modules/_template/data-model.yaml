@@ -1,0 +1,59 @@
+# <模块名> 数据模型
+# 用途：表结构的可读版本。改表必须先改这里，再写迁移脚本。
+# 规矩：禁止物理外键；关联关系用 references 描述；每个字段必须有 comment。
+module: <模块 id>
+database: <库名>
+owner_tables:
+  - <表名>
+
+tables:
+  <表名>:
+    comment: <这张表存什么>
+    columns:
+      id:
+        type: bigint
+        pk: true
+        auto_increment: true
+        comment: 主键
+      <字段名>:
+        type: <bigint|int|varchar(64)|datetime|decimal(10,2)|tinyint>
+        nullable: <true|false>
+        default: <默认值，没有就删这行>
+        comment: <中文含义>
+        index: <普通索引则写 index；唯一索引写 unique；不建索引删这行>
+      create_time:
+        type: datetime
+        nullable: false
+        comment: 创建时间
+      update_time:
+        type: datetime
+        nullable: false
+        comment: 更新时间
+      deleted:
+        type: tinyint
+        nullable: false
+        default: 0
+        comment: 逻辑删除，0 正常 1 删除
+    indexes:
+      - name: idx_<表名>_<字段>
+        columns: [<字段>]
+        type: <normal|unique>
+        comment: <这条索引服务哪个查询>
+    references:              # 逻辑外键：只描述关系，不建物理约束
+      - column: <本表字段>
+        target: <目标表>.<字段>
+        on_delete: <restrict|cascade 由业务代码保证，数据库不设>
+
+enums:
+  <字段名>:
+    - value: <值>
+      label: <中文含义>
+      note: <使用场景>
+
+# ---------- 迁移记录（每次改表追加） ----------
+migrations:
+  - date: <YYYY-MM-DD>
+    task: <任务 ID>
+    script: <迁移脚本路径>
+    change: <加字段/加表/改索引，一句话>
+    rollback: <怎么回滚，或写"数据可重算，无需回滚">
